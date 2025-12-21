@@ -9,6 +9,10 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
 
+  <!-- PDF libraries (for download) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
   <!-- Custom Styles -->
   <link rel="stylesheet" href="styles.css"/>
 </head>
@@ -28,43 +32,122 @@
 
     <div class="tab-content">
 
-      <!-- Teacher Dashboard -->
-      <div id="teacher" class="tab-pane active">
-        <div class="dashboard-grid">
-          <div class="card">
-            <h3>🚀 Create New Session</h3>
-            <div class="form-group">
-              <label for="subject">Subject</label>
-              <input type="text" id="subject" class="form-control" placeholder="e.g., Mathematics"/>
-            </div>
-            <div class="form-group">
-              <label for="teacher">Teacher Name</label>
-              <input type="text" id="teacher" class="form-control" placeholder="Your name"/>
-            </div>
-            <div class="form-group">
-              <label for="topic">Today's Topic</label>
-              <input type="text" id="topic" class="form-control" placeholder="e.g., Quadratic Equations"/>
-            </div>
-            <button class="btn btn-primary" onclick="startSession()">Start Feedback Session</button>
-          </div>
+<!-- Teacher Dashboard -->
+<div id="teacher" class="tab-pane active">
 
-          <div class="card">
-            <h3>📱 QR Code</h3>
-            <div id="qrDisplay" class="qr-display">
-              <div class="empty-state">
-                <div class="emoji">📱</div>
-                <p>Click "Start Feedback Session" to generate QR code</p>
-              </div>
-            </div>
-          </div>
-        </div>
+  <!-- 🔐 TEACHER AUTH SECTION (shown first) -->
+  <div id="teacherAuthSection" class="card" style="margin-bottom: 20px;">
+    <h3>🔐 Teacher Login / Signup</h3>
+    <div class="form-group">
+      <input id="authName" type="text" class="form-control" placeholder="Name (for signup only)" />
+    </div>
+    <div class="form-group">
+      <input id="authEmail" type="email" class="form-control" placeholder="Email" />
+    </div>
+    <div class="form-group">
+  <div style="position: relative;">
+    <input id="authPass" type="password" class="form-control" placeholder="Password" />
+
+    <span onclick="togglePassword()" id="toggleIcon"
+      style="position:absolute; right:10px; top:50%; transform:translateY(-50%); cursor:pointer; color:#444;">
+      <!-- Eye Icon -->
+      <svg id="eyeOpen" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16">
+        <path d="M8 3c-4.5 0-8 4.5-8 5s3.5 5 8 5 8-4.5 8-5-3.5-5-8-5z"/>
+        <path d="M8 5.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/>
+      </svg>
+
+      <!-- Eye Slash (hidden by default) -->
+      <svg id="eyeClosed" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor"
+           viewBox="0 0 16 16" style="display:none;">
+        <path d="M13.359 11.238C14.47 10.184 15 9.222 15 8c0-1.222-.53-2.184-1.641-3.238C12.142 3.62 10.213 2.5 8 2.5c-1.132 0-2.221.225-3.21.63l8.569 8.108z"/>
+        <path d="M2.97 3.97l9.06 9.06-1.414 1.414L1.556 5.384 2.97 3.97z"/>
+      </svg>
+    </span>
+  </div>
+</div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <button class="btn btn-success" onclick="doSignup()">Sign Up</button>
+      <button class="btn btn-info" onclick="doLogin()">Login</button>
+    </div>
+  </div>
+
+  <!-- 🧑‍🏫 TEACHER DASHBOARD (hidden until login) -->
+  <div id="teacherDashboard" style="display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+      <h3>Teacher Dashboard</h3>
+      <button class="btn btn-danger" onclick="logoutTeacher()">Logout</button>
+    </div>
+
+    <div class="dashboard-grid">
+
+  <!-- 🚀 Create New Session -->
+<div class="card">
+  <h3>🚀 Create New Session</h3>
+
+  <div class="form-group">
+    <label for="className">Class</label>
+    <input type="text" id="className" class="form-control" placeholder="e.g., 10" />
+  </div>
+
+  <div class="form-group">
+    <label for="section">Section</label>
+    <input type="text" id="section" class="form-control" placeholder="e.g., B" />
+  </div>
+
+  <div class="form-group">
+    <label for="subject">Subject</label>
+    <input type="text" id="subject" class="form-control" placeholder="e.g., Mathematics" />
+  </div>
+
+  <input type="hidden" id="teacher" />
+
+  <div class="form-group">
+    <label for="topic">Today's Topic</label>
+    <input type="text" id="topic" class="form-control" placeholder="e.g., Quadratic Equations" />
+  </div>
+
+  <button class="btn btn-primary" onclick="startSession()">Start Feedback Session</button>
+</div>
+
+
+  <!-- 📱 QR Code Display -->
+  <div class="card">
+    <h3>📱 QR Code</h3>
+    <div id="qrDisplay" class="qr-display">
+      <div class="empty-state">
+        <div class="emoji">📱</div>
+        <p>Click "Start Feedback Session" to generate QR code</p>
       </div>
+    </div>
+  </div>
+</div>
+
+    <div class="card" style="margin-top: 20px;">
+      <h3>🧾 My Sessions</h3>
+        <!-- ADD SEARCH AND FILTER CONTROLS -->
+  <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
+    <input type="text" id="sessionSearch" class="form-control" placeholder="🔍 Search by class, subject, topic..." style="flex: 1; min-width: 200px;" />
+    <select id="classFilter" class="form-control" style="width: 150px;">
+      <option value="">All Classes</option>
+    </select>
+    <select id="subjectFilter" class="form-control" style="width: 150px;">
+      <option value="">All Subjects</option>
+    </select>
+    <input type="date" id="dateFilter" class="form-control" style="width: 160px;" />
+    <button class="btn btn-secondary" onclick="clearFilters()">Clear</button>
+  </div>
+      <div id="mySessions">
+        <p style="color:#666;">Loading your sessions...</p>
+      </div>
+    </div>
+  </div>
+</div>
 
       <!-- Student Feedback -->
       <div id="student" class="tab-pane">
         <div class="feedback-form">
           <h2 style="text-align:center;color:#667eea;margin-bottom:30px;">📝 Share Your Feedback</h2>
-          
+          <div id="feedbackDetails" style="text-align:center; margin-bottom:15px; color:#333; font-weight:bold;"></div>
           <div class="form-group">
             <label for="sessionInput">Session ID (or scan QR code)</label>
             <input type="text" id="sessionInput" class="form-control" placeholder="Enter session ID"/>
@@ -102,9 +185,15 @@
       <!-- Analytics -->
       <div id="analytics" class="tab-pane">
         <h2 style="text-align:center;color:#667eea;margin-bottom:30px;">📈 Historical Analytics</h2>
+        <div id="analyticsSummary"></div> 
         <div class="form-group" style="text-align:center;">
           <input type="text" id="analyticsSessionId" class="form-control" placeholder="Enter Session ID"/>
           <button class="btn btn-primary" onclick="loadAnalytics()">View Analytics</button>
+          <!-- Download button -->
+          <button class="btn btn-outline-primary" id="downloadReportBtn"
+        onclick="downloadReport(document.getElementById('analyticsSessionId').value)">
+📥 Download Report
+</button>
         </div>
         
         <div class="stats-grid">
@@ -135,14 +224,5 @@
   <!-- Custom JavaScript -->
   <script src="script.js"></script>
 
-  <script>
-    window.onload = () => {
-      const params = new URLSearchParams(window.location.search);
-      if (params.has("sessionId")) {
-        document.getElementById("sessionInput").value = params.get("sessionId");
-        showFeedbackForm();
-      }
-    };
-  </script>
 </body>
 </html>
